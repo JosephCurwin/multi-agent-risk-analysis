@@ -76,9 +76,9 @@ POST /analyze { question }
 
 ## Key Design Decisions
 
-- **Direct SDK over heavy agent frameworks:** Fixed 3-stage DAG needs no agent-loop framework; keeps LLM calls bounded (max 5/request, `maxRetries: 1`, `timeout: 90s`) and directly mockable in tests.
+- **Minimal stack (Express 5, Zod v4, plain `openai` SDK):** Express 5 for minimal HTTP routing with native async error handling; Zod v4 for runtime schema contracts & Structured Outputs; plain `openai` SDK instead of an agent-loop framework since the 3-stage DAG needs bounded calls (max 5/request, `maxRetries: 1`, `timeout: 90s`) and easy test mocking.
 - **Guardrails & cost control:** Early Planner clarification gate saves 4 calls on vague/conflicting/injected inputs; per-agent reasoning effort is configurable via `.env`; deterministic output gate enforces Zod contracts and `R1..Rn` referential integrity.
-- **AI transparency:** Built with AI-assisted, spec-driven engineering and independent verification passes.
+- **AI transparency & empirical validation:** Built with AI-assisted, spec-driven engineering. Before implementing Stage 03, independent evaluation agents live-tested prompt/schema variants, routing edge cases (clear, vague, conflicting, prompt injection), and multi-agent vs. single-call synergy — only the highest-reliability approach was implemented and independently verified.
 
 ## Stages & Backtracing (`stages/`)
 
