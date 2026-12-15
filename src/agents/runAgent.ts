@@ -6,10 +6,13 @@ import {
   type AgentEnv,
 } from "../../stages/02-agent-skeleton/contract.ts";
 
+export type ReasoningEffort = "none" | "low" | "medium" | "high" | "xhigh" | "max";
+
 export interface AgentConfig<T extends z.ZodObject<z.ZodRawShape>> {
   name: string;
   instructions: string;
   schema: T;
+  reasoningEffort?: ReasoningEffort;
 }
 
 export type AgentRunner = <T extends z.ZodObject<z.ZodRawShape>>(
@@ -45,6 +48,9 @@ export async function runAgent<T extends z.ZodObject<z.ZodRawShape>>(
     model,
     instructions: agent.instructions,
     input,
+    ...(agent.reasoningEffort
+      ? { reasoning: { effort: agent.reasoningEffort } }
+      : {}),
     text: { format: zodTextFormat(agent.schema, agent.name) },
   });
 
