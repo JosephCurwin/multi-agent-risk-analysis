@@ -4,9 +4,10 @@ import type { z } from "zod";
 import {
   AgentEnvSchema,
   type AgentEnv,
+  type ReasoningEffort,
 } from "../../stages/02-agent-skeleton/contract.ts";
 
-export type ReasoningEffort = "none" | "low" | "medium" | "high" | "xhigh" | "max";
+export type { ReasoningEffort };
 
 export interface AgentConfig<T extends z.ZodObject<z.ZodRawShape>> {
   name: string;

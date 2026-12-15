@@ -16,6 +16,13 @@ Set in `.env`:
 OPENAI_API_KEY=your_openai_api_key_here
 OPENAI_MODEL=gpt-6.1-terra
 PORT=3000
+
+# Optional per-agent thinking/reasoning effort (none | low | medium | high | xhigh | max)
+PLANNER_REASONING_EFFORT=low
+TECHNICAL_REASONING_EFFORT=low
+SECURITY_REASONING_EFFORT=low
+ADOPTION_REASONING_EFFORT=low
+SYNTHESIZER_REASONING_EFFORT=medium
 ```
 
 ## How to Run & Routes
@@ -66,6 +73,12 @@ POST /analyze { question }
                ▼
      200 { status: "completed", report, specialistOutputs }
 ```
+
+## Key Design Decisions
+
+- **Direct SDK over heavy agent frameworks:** Fixed 3-stage DAG needs no agent-loop framework; keeps LLM calls bounded (max 5/request, `maxRetries: 1`, `timeout: 90s`) and directly mockable in tests.
+- **Guardrails & cost control:** Early Planner clarification gate saves 4 calls on vague/conflicting/injected inputs; per-agent reasoning effort is configurable via `.env`; deterministic output gate enforces Zod contracts and `R1..Rn` referential integrity.
+- **AI transparency:** Built with AI-assisted, spec-driven engineering and independent verification passes.
 
 ## Stages & Backtracing (`stages/`)
 

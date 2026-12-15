@@ -135,7 +135,23 @@ export function createLiveRiskRunner(options?: {
   });
   const client = createOpenAIClient(env);
 
-  return (agent, input) => runAgent(client, agent, input, env.OPENAI_MODEL);
+  const effortByAgent: Record<string, typeof env.PLANNER_REASONING_EFFORT> = {
+    [plannerRiskAgent.name]: env.PLANNER_REASONING_EFFORT,
+    [technicalSpecialistAgent.name]: env.TECHNICAL_REASONING_EFFORT,
+    [securitySpecialistAgent.name]: env.SECURITY_REASONING_EFFORT,
+    [adoptionSpecialistAgent.name]: env.ADOPTION_REASONING_EFFORT,
+    [synthesizerRiskAgent.name]: env.SYNTHESIZER_REASONING_EFFORT,
+  };
+
+  return (agent, input) => {
+    const reasoningEffort = effortByAgent[agent.name] ?? agent.reasoningEffort;
+    return runAgent(
+      client,
+      { ...agent, ...(reasoningEffort ? { reasoningEffort } : {}) },
+      input,
+      env.OPENAI_MODEL,
+    );
+  };
 }
 
 export async function runRiskAnalysis(
@@ -153,8 +169,12 @@ export async function runRiskAnalysis(
     const clarification = RiskAnalysisResultSchema.parse({
       status: "needs_clarification",
       reason: decision.reason,
-      contradictionsOrGaps: decision.contradictionsOrGaps,
-      clarifyingQuestions: decision.clarifyingQuestions,
+      contradictionsOrGaps: decision.contradictionsOrGaps.filter(
+        (g) => g.trim().length > 0,
+      ),
+      clarifyingQuestions: decision.clarifyingQuestions.filter(
+        (q) => q.trim().length > 0,
+      ),
     });
     if (clarification.status === "needs_clarification") {
       validateClarificationResult(clarification);
