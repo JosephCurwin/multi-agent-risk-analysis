@@ -33,7 +33,7 @@ export function loadAgentEnv(env: NodeJS.ProcessEnv = process.env): AgentEnv {
 export function createOpenAIClient(env: AgentEnv): OpenAI {
   return new OpenAI({
     apiKey: env.OPENAI_API_KEY,
-    timeout: 30_000,
+    timeout: 90_000,
     maxRetries: 1,
   });
 }
